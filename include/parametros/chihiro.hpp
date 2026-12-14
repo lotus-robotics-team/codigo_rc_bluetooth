@@ -13,18 +13,18 @@ namespace Parametros {
     float percentualVelocidade = velocidadePadrao;
 
     /* MACROS */
-    constexpr int tempoFreioDeMao = 60;
+    constexpr std::uint64_t tempoFreioDeMao = 60;
 
-    constexpr int tempoGiro45Horario      = 40;
-    constexpr int tempoGiro45AntiHorario  = 40;
-    constexpr int tempoGiro90Horario      = 70;
-    constexpr int tempoGiro90AntiHorario  = 70;
-    constexpr int tempoGiro180Horario     = 200;
-    constexpr int tempoGiro180AntiHorario = 200;
+    constexpr std::uint64_t tempoGiro45Horario      = 40;
+    constexpr std::uint64_t tempoGiro45AntiHorario  = 40;
+    constexpr std::uint64_t tempoGiro90Horario      = 70;
+    constexpr std::uint64_t tempoGiro90AntiHorario  = 70;
+    constexpr std::uint64_t tempoGiro180Horario     = 200;
+    constexpr std::uint64_t tempoGiro180AntiHorario = 200;
 
-    constexpr int tempoFrenteZigZagHorario     = 155;
-    constexpr int tempoFrenteZigZagAntiHorario = 155;
-    constexpr int tempoOrtogonalZigZagHorario  = 180;
-    constexpr int tempoOrtogonalZigZagAntiHorario = 180;
+    constexpr std::uint64_t tempoFrenteZigZagHorario     = 155;
+    constexpr std::uint64_t tempoFrenteZigZagAntiHorario = 155;
+    constexpr std::uint64_t tempoOrtogonalZigZagHorario  = 180;
+    constexpr std::uint64_t tempoOrtogonalZigZagAntiHorario = 180;
 }
 #endif
