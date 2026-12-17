@@ -1,4 +1,4 @@
-// Classe do driver de motor DRV8870
+// Classe para controle ponte H com dois pinos de controle usando PWM
 
 #pragma once
 
@@ -34,6 +34,9 @@ class HBridgePWM {
         static constexpr std::int32_t VALOR_MIN_POTENCIA  = -VALOR_MAX_POTENCIA;
 
         std::int32_t potencia = 0;
+
+        bool invertido = false;
+        inline static bool slowDecay = false;
 
         void initTimer() {
             mcpwm_timer_config_t configTimer = {
@@ -127,8 +130,6 @@ class HBridgePWM {
             }
         }
 
-        bool invertido = false;
-
         inline void begin() {
             initTimer();
             initOperators();
@@ -147,13 +148,27 @@ class HBridgePWM {
             if (this->invertido) p = -p;
 
             if (p > 0) {
-                mcpwm_comparator_set_compare_value(this->cmprIN1, p);
-                mcpwm_comparator_set_compare_value(this->cmprIN2, 0);
+                if (HBridgePWM::slowDecay) {
+                    mcpwm_comparator_set_compare_value(this->cmprIN1, VALOR_MAX_POTENCIA);
+                    mcpwm_comparator_set_compare_value(this->cmprIN2, VALOR_MAX_POTENCIA - p);
+                }
+
+                else {
+                    mcpwm_comparator_set_compare_value(this->cmprIN1, p);
+                    mcpwm_comparator_set_compare_value(this->cmprIN2, 0);
+                }
             }
 
             else if (p < 0) {
-                mcpwm_comparator_set_compare_value(this->cmprIN1, 0);
-                mcpwm_comparator_set_compare_value(this->cmprIN2, -p);
+                if (HBridgePWM::slowDecay) {
+                    mcpwm_comparator_set_compare_value(this->cmprIN1, VALOR_MAX_POTENCIA - (-p));
+                    mcpwm_comparator_set_compare_value(this->cmprIN2, VALOR_MAX_POTENCIA);
+                }
+
+                else {
+                    mcpwm_comparator_set_compare_value(this->cmprIN1, 0);
+                    mcpwm_comparator_set_compare_value(this->cmprIN2, -p);
+                }
             }
 
             else {
@@ -185,15 +200,26 @@ class HBridgePWM {
             this->invertido = inversao;
         }
 
+        /**
+         * @brief Método setter para o decaimento lento do motor (slow decay)
+         * 
+         * @param slowDecay Se verdadeiro, ativa o decaimento lento, caso contrário, desativa
+         */
+        inline static void setSlowDecay(bool slowDecay) {
+            if (slowDecay == HBridgePWM::slowDecay) return;
+
+            HBridgePWM::slowDecay = slowDecay;
+        }
+
         [[nodiscard]] inline std::int32_t getPotencia() const {
             return this->potencia;
         }
 
-        [[nodiscard]] inline static std::int32_t getValorMaximoPotencia() {
+        [[nodiscard]] inline static constexpr std::int32_t getValorMaximoPotencia() {
             return VALOR_MAX_POTENCIA;
         }
 
-        [[nodiscard]] inline static std::int32_t getValorMinimoPotencia() {
+        [[nodiscard]] inline static constexpr std::int32_t getValorMinimoPotencia() {
             return VALOR_MIN_POTENCIA;
         }
 };
