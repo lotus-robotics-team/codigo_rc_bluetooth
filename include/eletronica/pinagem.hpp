@@ -2,8 +2,6 @@
 
 #pragma once
 
-#include <cstdint>
-
 #include "driver/gpio.h"
 #include "driver/ledc.h"
 
