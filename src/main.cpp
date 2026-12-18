@@ -62,7 +62,7 @@ extern "C" void app_main(void) {
 
       if (comando.roboArmado) {
          if (std::abs(comando.velocidadeAngular) > Controle::DEADZONE || std::abs(comando.velocidadeLinear) > Controle::DEADZONE) {
-            mixagem(comando.velocidadeLinear, comando.velocidadeAngular, Parametros::percentualVelocidade);
+            Locomocao::mixagem(comando.velocidadeLinear, comando.velocidadeAngular, Parametros::percentualVelocidade);
          }
 
          /* COMANDOS DE COMBO DE BOTÕES */
@@ -82,7 +82,7 @@ extern "C" void app_main(void) {
          }
 
          else {
-            pararRobo();
+            Locomocao::pararRobo();
          }
 
          if (debounceInverterDireito.apertado(comando.inverterMotorDireito)) {

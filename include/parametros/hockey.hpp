@@ -2,6 +2,9 @@
 
 #pragma once
 
+#include <cstdint>
+#include <atomic>
+
 namespace Parametros {
     #ifdef ANA
         constexpr float velocidadePadrao = 0.8f;
@@ -10,6 +13,12 @@ namespace Parametros {
 
         /* MACROS */
         constexpr std::uint64_t tempoFreioDeMao = 60;
+
+        std::atomic<bool> marchaAutomatica{true}; // Variável para marcha automática -- variação linear de acordo com a velocidade
+        std::atomic<bool> marchaManual{false}; // Variável para marcha manual -- variação de ajuste fixo
+        constexpr std::int32_t limiteTrocaMarcha = 400; // A partir dessa velocidade o robô vai trocar o valor da velocidade angular pela marcha manual (se true)
+        constexpr float primeiraMarchaAngular = 0.9f; // Valor que multiplica a velocidade angular quando o robô está na primeira marcha
+        constexpr float segundaMarchaAngular = 0.8f; // Valor que multiplica a velocidade angular quando o robô está na segunda marcha
 
         constexpr std::uint64_t tempoGiro45Horario      = 45;
         constexpr std::uint64_t tempoGiro45AntiHorario  = 45;
@@ -31,6 +40,12 @@ namespace Parametros {
         /* MACROS */
         constexpr std::uint64_t tempoFreioDeMao = 60;
 
+        std::atomic<bool> marchaAutomatica{true}; // Variável para marcha automática -- variação linear de acordo com a velocidade
+        std::atomic<bool> marchaManual{false}; // Variável para marcha manual -- variação de ajuste fixo
+        constexpr std::int32_t limiteTrocaMarcha = 400; // A partir dessa velocidade o robô vai trocar o valor da velocidade angular pela marcha manual (se true)
+        constexpr float primeiraMarchaAngular = 0.9f; // Valor que multiplica a velocidade angular quando o robô está na primeira marcha
+        constexpr float segundaMarchaAngular = 0.8f; // Valor que multiplica a velocidade angular quando o robô está na segunda marcha
+
         constexpr std::uint64_t tempoGiro45Horario      = 50;
         constexpr std::uint64_t tempoGiro45AntiHorario  = 50;
         constexpr std::uint64_t tempoGiro90Horario      = 100;
@@ -50,6 +65,12 @@ namespace Parametros {
 
         /* MACROS */
         constexpr std::uint64_t tempoFreioDeMao = 60;
+
+        std::atomic<bool> marchaAutomatica{true}; // Variável para marcha automática -- variação linear de acordo com a velocidade
+        std::atomic<bool> marchaManual{false}; // Variável para marcha manual -- variação de ajuste fixo
+        constexpr std::int32_t limiteTrocaMarcha = 400; // A partir dessa velocidade o robô vai trocar o valor da velocidade angular pela marcha manual (se true)
+        constexpr float primeiraMarchaAngular = 0.9f; // Valor que multiplica a velocidade angular quando o robô está na primeira marcha
+        constexpr float segundaMarchaAngular = 0.8f; // Valor que multiplica a velocidade angular quando o robô está na segunda marcha
 
         constexpr std::uint64_t tempoGiro45Horario      = 50;
         constexpr std::uint64_t tempoGiro45AntiHorario  = 50;
@@ -71,6 +92,12 @@ namespace Parametros {
 
         /* MACROS */
         constexpr std::uint64_t tempoFreioDeMao = 60;
+
+        std::atomic<bool> marchaAutomatica{true}; // Variável para marcha automática -- variação linear de acordo com a velocidade
+        std::atomic<bool> marchaManual{false}; // Variável para marcha manual -- variação de ajuste fixo
+        constexpr std::int32_t limiteTrocaMarcha = 400; // A partir dessa velocidade o robô vai trocar o valor da velocidade angular pela marcha manual (se true)
+        constexpr float primeiraMarchaAngular = 0.9f; // Valor que multiplica a velocidade angular quando o robô está na primeira marcha
+        constexpr float segundaMarchaAngular = 0.8f; // Valor que multiplica a velocidade angular quando o robô está na segunda marcha
 
         constexpr std::uint64_t tempoGiro45Horario      = 50;
         constexpr std::uint64_t tempoGiro45AntiHorario  = 50;

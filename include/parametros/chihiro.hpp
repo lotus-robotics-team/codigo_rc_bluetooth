@@ -3,6 +3,7 @@
 #pragma once
 
 #include <cstdint>
+#include <atomic>
 
 #include "eletronica/config.hpp"
 namespace Parametros {
@@ -11,6 +12,12 @@ namespace Parametros {
     constexpr float velocidadeToretto = 0.55f;
 
     float percentualVelocidade = velocidadePadrao;
+
+    std::atomic<bool> marchaAutomatica{true}; // Variável para marcha automática -- variação linear de acordo com a velocidade
+    std::atomic<bool> marchaManual{false}; // Variável para marcha manual -- variação de ajuste fixo
+    constexpr std::int32_t limiteTrocaMarcha = 400; // A partir dessa velocidade o robô vai trocar o valor da velocidade angular pela marcha manual (se true)
+    constexpr float primeiraMarchaAngular = 0.9f; // Valor que multiplica a velocidade angular quando o robô está na primeira marcha
+    constexpr float segundaMarchaAngular = 0.8f; // Valor que multiplica a velocidade angular quando o robô está na segunda marcha
 
     /* MACROS */
     constexpr std::uint64_t tempoFreioDeMao = 60;
