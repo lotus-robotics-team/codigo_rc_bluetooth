@@ -211,6 +211,10 @@ class HBridgePWM {
             HBridgePWM::slowDecay = slowDecay;
         }
 
+        [[nodiscard]] inline bool getInversao() const {
+            return this->invertido;
+        }
+
         [[nodiscard]] inline std::int32_t getPotencia() const {
             return this->potencia;
         }

@@ -86,11 +86,11 @@ extern "C" void app_main(void) {
          }
 
          if (debounceInverterDireito.apertado(comando.inverterMotorDireito)) {
-            motorDireito.setInversao(!motorDireito.invertido);
+            motorDireito.setInversao(!motorDireito.getInversao());
          }
 
          if (debounceInverterEsquerdo.apertado(comando.inverterMotorEsquerdo)) {
-            motorEsquerdo.setInversao(!motorEsquerdo.invertido);
+            motorEsquerdo.setInversao(!motorEsquerdo.getInversao());
          }
 
          if (debounceAgressivo.apertado(comando.modoAgressivo)) {
