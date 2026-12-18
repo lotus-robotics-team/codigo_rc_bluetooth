@@ -16,9 +16,9 @@
 #include "parametros/hockey.hpp"
 
 namespace Locomocao {
-    static inline void mixagem(std::int32_t &velocidadeLinear, std::int32_t &velocidadeAngular, float &percentualVelocidade) {
+    inline void mixagem(std::int32_t velocidadeLinear, std::int32_t velocidadeAngular, float percentualVelocidade) noexcept {
         // Marcha manual - Muda a velocidade angular de acordo com valores fixos da velocidade linear
-        if (Parametros::marchaManual.load()) {
+        if (Parametros::marchaManual.load(std::memory_order_relaxed)) {
             if (velocidadeLinear > Parametros::limiteTrocaMarcha) {
                 velocidadeAngular *= Parametros::segundaMarchaAngular;
             }
@@ -29,7 +29,7 @@ namespace Locomocao {
         }
 
         // Marcha automática - Varia a velocidade angular de acordo com a velocidade linear usando a interpolação linear (lerp)
-        else if (Parametros::marchaAutomatica.load()) {
+        else if (Parametros::marchaAutomatica.load(std::memory_order_relaxed)) {
             velocidadeAngular *= std::lerp(1.f, 0.5f, (std::abs(velocidadeLinear) / static_cast<float>(HBridgePWM::getValorMaximoPotencia())));
         }
 
@@ -50,7 +50,7 @@ namespace Locomocao {
         motorDireito.setPotencia(static_cast<int32_t>(percentualVelocidade * velocidadeMotorDireito));
     }
 
-    static inline void pararRobo() {
+    inline void pararRobo() noexcept {
         motorDireito.freiar();
         motorEsquerdo.freiar();
     }
