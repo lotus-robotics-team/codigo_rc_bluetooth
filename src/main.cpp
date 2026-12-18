@@ -119,7 +119,7 @@ extern "C" void app_main(void) {
       }
 
       else {
-         pararRobo();
+         Locomocao::pararRobo();
       }
 
       vTaskDelay(pdMS_TO_TICKS(10));
