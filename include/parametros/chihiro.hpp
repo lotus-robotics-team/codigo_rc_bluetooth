@@ -29,9 +29,14 @@ namespace Parametros {
     constexpr std::uint64_t tempoGiro180Horario     = 200;
     constexpr std::uint64_t tempoGiro180AntiHorario = 200;
 
-    constexpr std::uint64_t tempoFrenteZigZagHorario     = 155;
-    constexpr std::uint64_t tempoFrenteZigZagAntiHorario = 155;
-    constexpr std::uint64_t tempoOrtogonalZigZagHorario  = 180;
+    constexpr std::uint64_t tempoFrenteZigZagHorario        = 155;
+    constexpr std::uint64_t tempoFrenteZigZagAntiHorario    = 155;
+    constexpr std::uint64_t tempoOrtogonalZigZagHorario     = 180;
     constexpr std::uint64_t tempoOrtogonalZigZagAntiHorario = 180;
+
+    constexpr std::int32_t  velocidadeFrenteZigZagHorario        = 700;
+    constexpr std::int32_t  velocidadeFrenteZigZagAntiHorario    = 700;
+    constexpr std::int32_t  velocidadeOrtogonalZigZagHorario     = 700;
+    constexpr std::int32_t  velocidadeOrtogonalZigZagAntiHorario = 700;
 }
 #endif

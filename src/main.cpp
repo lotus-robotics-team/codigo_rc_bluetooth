@@ -1,8 +1,5 @@
 // Arquivo principal do projeto
 
-#include <stdio.h>
-#include <cmath>
-
 #include "eletronica/config.hpp"
 #include "locomocao.hpp"
 #include "bluetooth.hpp"

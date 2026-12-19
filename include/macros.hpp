@@ -86,8 +86,8 @@ class Macros {
         static void zigZagHorario() {
             giro(false, Parametros::tempoGiro45AntiHorario);
 
-            motorEsquerdo.setPotencia(700);
-            motorDireito.setPotencia(700);
+            motorEsquerdo.setPotencia(velocidadeFrenteZigZagHorario);
+            motorDireito.setPotencia(velocidadeFrenteZigZagHorario);
 
             if (delay(Parametros::tempoFrenteZigZagHorario)) {
                 return;
@@ -97,8 +97,8 @@ class Macros {
 
             giro(true, Parametros::tempoGiro90Horario);
 
-            motorEsquerdo.setPotencia(700);
-            motorDireito.setPotencia(700);
+            motorEsquerdo.setPotencia(velocidadeOrtogonalZigZagHorario);
+            motorDireito.setPotencia(velocidadeOrtogonalZigZagHorario);
 
             if (delay(Parametros::tempoOrtogonalZigZagHorario)) {
                 return;
@@ -111,8 +111,8 @@ class Macros {
         static void zigZagAntiHorario() {
             giro(true, Parametros::tempoGiro45Horario);
 
-            motorEsquerdo.setPotencia(700);
-            motorDireito.setPotencia(700);
+            motorEsquerdo.setPotencia(velocidadeFrenteZigZagAntiHorario);
+            motorDireito.setPotencia(velocidadeFrenteZigZagAntiHorario);
 
             if (delay(Parametros::tempoFrenteZigZagAntiHorario)) {
                 return;
@@ -122,8 +122,8 @@ class Macros {
 
             giro(false, Parametros::tempoGiro90AntiHorario);
 
-            motorEsquerdo.setPotencia(700);
-            motorDireito.setPotencia(700);
+            motorEsquerdo.setPotencia(velocidadeOrtogonalZigZagAntiHorario);
+            motorDireito.setPotencia(velocidadeOrtogonalZigZagAntiHorario);
 
             if (delay(Parametros::tempoOrtogonalZigZagAntiHorario)) {
                 return;
