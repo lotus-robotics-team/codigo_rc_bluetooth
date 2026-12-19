@@ -15,7 +15,7 @@
  */
 class Macros {
     private:
-        static bool delay(std::int64_t tempo) {
+        static bool delay(std::int64_t tempo) noexcept {
             tempo *= 1000;
             const std::int64_t tempoAtual = esp_timer_get_time();
 
@@ -34,7 +34,7 @@ class Macros {
          * @brief Função para freiar os motores por um tempo determinado, normalmente usado na
          * troca de movimentos, freiando os motores por um tempo curto para fazer a troca de direção dos motores
          */
-        static void freioDeMao() {
+        static void freioDeMao() noexcept {
             motorEsquerdo.freiar();
             motorDireito.freiar();
 
@@ -49,7 +49,7 @@ class Macros {
          * @param sentidoHorario Se verdadeiro, gira no sentido horário; caso contrário, gira no sentido anti-horário
          * @param tempo Tempo em milissegundos para o giro
          */
-        static void giro(bool sentidoHorario, int tempo) {
+        static void giro(bool sentidoHorario, int tempo) noexcept {
             if (sentidoHorario) {
                 motorEsquerdo.setPotencia(motorEsquerdo.getValorMaximoPotencia());
                 motorDireito.setPotencia(motorDireito.getValorMinimoPotencia());
@@ -73,7 +73,7 @@ class Macros {
          * 
          * @param velocidade Valor da velocidade, limitado de 0 até o valor máximo
          */
-        static void fullFrente(int32_t velocidade) {
+        static void fullFrente(int32_t velocidade) noexcept {
             velocidade = std::clamp(velocidade, static_cast<int32_t>(0), HBridgePWM::getValorMaximoPotencia());
 
             motorEsquerdo.setPotencia(velocidade);
@@ -83,7 +83,7 @@ class Macros {
         /**
          * @brief Macro para realizar um movimento em zigzag no sentido horário
          */
-        static void zigZagHorario() {
+        static void zigZagHorario() noexcept {
             giro(false, Parametros::tempoGiro45AntiHorario);
 
             motorEsquerdo.setPotencia(velocidadeFrenteZigZagHorario);
@@ -108,7 +108,7 @@ class Macros {
         /**
          * @brief Macro para realizar um movimento em zigzag no sentido anti-horário
          */
-        static void zigZagAntiHorario() {
+        static void zigZagAntiHorario() noexcept {
             giro(true, Parametros::tempoGiro45Horario);
 
             motorEsquerdo.setPotencia(velocidadeFrenteZigZagAntiHorario);

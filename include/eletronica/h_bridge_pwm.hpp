@@ -38,7 +38,7 @@ class HBridgePWM {
         bool invertido = false;
         inline static bool slowDecay = false;
 
-        void initTimer() {
+        void initTimer() noexcept {
             mcpwm_timer_config_t configTimer = {
                 .group_id = 0,                            // Grupo 0 do MCPWM
                 .clk_src = MCPWM_TIMER_CLK_SRC_DEFAULT,   // Fonte de clock padrão (160MHz)
@@ -51,7 +51,7 @@ class HBridgePWM {
             ESP_ERROR_CHECK(mcpwm_new_timer(&configTimer, &this->timer));
         }
 
-        void initOperators() {
+        void initOperators() noexcept {
             mcpwm_operator_config_t configOperator = {};
             configOperator.group_id = 0;
 
@@ -59,7 +59,7 @@ class HBridgePWM {
             ESP_ERROR_CHECK(mcpwm_operator_connect_timer(this->oper, this->timer));
         }
 
-        void initComparators() {
+        void initComparators() noexcept {
             mcpwm_comparator_config_t configComparator = {
                 .intr_priority = 0,
                 /// @attention O update compare on timer equal zero é essencial para evitar o driver queimar com pulsos errados
@@ -73,7 +73,7 @@ class HBridgePWM {
             ESP_ERROR_CHECK(mcpwm_new_comparator(this->oper, &configComparator, &this->cmprIN2));
         }
 
-        void initGenerators() {
+        void initGenerators() noexcept {
             mcpwm_generator_config_t configGeneratorIN1 = {
                 .gen_gpio_num = this->pinoIN1,
                 .flags = {}
@@ -130,7 +130,7 @@ class HBridgePWM {
             }
         }
 
-        inline void begin() {
+        inline void begin() noexcept {
             initTimer();
             initOperators();
             initComparators();
@@ -142,7 +142,7 @@ class HBridgePWM {
             freiar();
         }
 
-        inline void setPotencia(std::int32_t p) {
+        inline void setPotencia(std::int32_t p) noexcept {
             p = std::clamp<std::int32_t>(p, VALOR_MIN_POTENCIA, VALOR_MAX_POTENCIA);
 
             if (this->invertido) p = -p;
@@ -184,17 +184,17 @@ class HBridgePWM {
             this->potencia = p;
         }
 
-        inline void freiar() {
+        inline void freiar() noexcept {
             setPotencia(0);
         }
 
-        inline void pontoMorto() {
+        inline void pontoMorto() noexcept {
             mcpwm_comparator_set_compare_value(cmprIN1, 0);
             mcpwm_comparator_set_compare_value(cmprIN2, 0);
             this->potencia = 0;
         }
 
-        inline void setInversao(bool inversao) {
+        inline void setInversao(bool inversao) noexcept {
             if (inversao == this->invertido) return;
 
             this->invertido = inversao;
@@ -205,25 +205,25 @@ class HBridgePWM {
          * 
          * @param slowDecay Se verdadeiro, ativa o decaimento lento, caso contrário, desativa
          */
-        inline static void setSlowDecay(bool slowDecay) {
+        inline static void setSlowDecay(bool slowDecay) noexcept {
             if (slowDecay == HBridgePWM::slowDecay) return;
 
             HBridgePWM::slowDecay = slowDecay;
         }
 
-        [[nodiscard]] inline bool getInversao() const {
+        [[nodiscard]] inline bool getInversao() const noexcept {
             return this->invertido;
         }
 
-        [[nodiscard]] inline std::int32_t getPotencia() const {
+        [[nodiscard]] inline std::int32_t getPotencia() const noexcept {
             return this->potencia;
         }
 
-        [[nodiscard]] inline static constexpr std::int32_t getValorMaximoPotencia() {
+        [[nodiscard]] inline static constexpr std::int32_t getValorMaximoPotencia() noexcept {
             return VALOR_MAX_POTENCIA;
         }
 
-        [[nodiscard]] inline static constexpr std::int32_t getValorMinimoPotencia() {
+        [[nodiscard]] inline static constexpr std::int32_t getValorMinimoPotencia() noexcept {
             return VALOR_MIN_POTENCIA;
         }
 };

@@ -59,13 +59,13 @@ class Controle {
     public:
         static constexpr uint8_t DEADZONE = 50; // Valor da zona morta para os eixos analógicos
 
-        static void init() {
+        static void init() noexcept {
             if (mutexControle == nullptr) {
                 mutexControle = xSemaphoreCreateMutex();
             }
         }
 
-        static void processarEntrada(uni_gamepad_t* gamepad) {
+        static void processarEntrada(uni_gamepad_t* gamepad) noexcept {
             if (!gamepad || !mutexControle) return;
 
             // Leitura dos eixos do analógico de -512 a 511
@@ -126,7 +126,7 @@ class Controle {
             }
         }
 
-        static Estados getEstados() {
+        static Estados getEstados() noexcept {
             Estados copiaEstadosControle;
 
             if (mutexControle && xSemaphoreTake(mutexControle, portMAX_DELAY) == pdTRUE) { // Espera até conseguir ler
@@ -137,15 +137,15 @@ class Controle {
             return copiaEstadosControle;
         }
 
-        static int32_t getVelocidadeLinear() {
+        static int32_t getVelocidadeLinear() noexcept {
             return estadosControle.velocidadeLinear;
         }
 
-        static int32_t getVelocidadeAngular() {
+        static int32_t getVelocidadeAngular() noexcept {
             return estadosControle.velocidadeAngular;
         }
 
-        inline static void mudarCorControle(uni_hid_device_t* device, uint8_t r, uint8_t g, uint8_t b) {
+        inline static void mudarCorControle(uni_hid_device_t* device, uint8_t r, uint8_t g, uint8_t b) noexcept {
             if (device == nullptr) return;
 
             // Envia o comando para mudar a cor do controle
@@ -154,7 +154,7 @@ class Controle {
             }
         }
 
-        inline static void vibrarControle(uni_hid_device_t* device, uint16_t duracao, uint8_t forca) {
+        inline static void vibrarControle(uni_hid_device_t* device, uint16_t duracao, uint8_t forca) noexcept {
             if (device == nullptr) return;
 
             if (device->report_parser.play_dual_rumble != nullptr) {
@@ -163,7 +163,7 @@ class Controle {
         }
 
         /// @brief Função para forçar o desarme do robô em caso de desconexão
-        static void forceDesarme() {
+        static void forceDesarme() noexcept {
             if (!mutexControle) return;
 
             if (xSemaphoreTake(mutexControle, pdMS_TO_TICKS(5)) == pdTRUE) {
@@ -179,7 +179,7 @@ class Debouncing {
         T estadoAnterior{};
 
     public:
-        bool apertado(T estadoAtual) {
+        bool apertado(T estadoAtual) noexcept {
             bool debounce = estadoAtual && !estadoAnterior;
             estadoAnterior = estadoAtual;
 

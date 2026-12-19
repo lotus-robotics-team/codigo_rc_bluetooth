@@ -44,7 +44,7 @@ class Servo {
         /**
          * @brief Método para configurar o canal e o timer do ESP32 para o controle do servo motor.
          */
-        void initCanal() {
+        void initCanal() noexcept {
             ledc_timer_config_t ledc_timer = {
                 .speed_mode      = LEDC_HIGH_SPEED_MODE,
                 .duty_resolution = static_cast<ledc_timer_bit_t>(RESOLUCAO_DO_SINAL_PWM_DO_SERVO_MOTOR),
@@ -82,7 +82,7 @@ class Servo {
         Servo& operator=(const Servo&) = delete; // Desabilita o operador de atribuição de cópia
 
         /// @brief Método para iniciar o controle do servo motor, configurando o canal e o timer do ESP32.
-        void begin() { 
+        void begin() noexcept { 
             initCanal(); 
         }
 
@@ -91,7 +91,7 @@ class Servo {
          * 
          * @param posicao Valor da posição, na qual varia no intervalo [0, 180], para aplicar no servo motor.
          */
-        void setPosicao(std::uint8_t pos) {
+        void setPosicao(std::uint8_t pos) noexcept {
             // Atualiza o atributo da posição do servo motor com o valor da posição atual e limita o valor da posição no intervalo [0, 180]
             this->posicao = (pos > 180) ? 180 : pos;
 
@@ -109,7 +109,7 @@ class Servo {
          * 
          * @return O valor da posição atual do servo motor.
          */
-        std::uint8_t getPosicao() const { 
+        std::uint8_t getPosicao() const noexcept { 
             return this->posicao; 
         }
 };

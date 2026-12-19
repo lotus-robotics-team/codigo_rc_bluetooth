@@ -37,7 +37,7 @@ inline LED led(Pino::LED);
 
 namespace Sistema {
     /// @brief Função para inicializar a memória flash não volátil
-    inline void initFlashNVS() {
+    inline void initFlashNVS() noexcept {
         // Inicializando a non-volatile storage (NVS)
         esp_err_t ret = nvs_flash_init();
 

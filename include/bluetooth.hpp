@@ -21,11 +21,11 @@ class Bluetooth {
         static void callbackOnOobEvent(uni_platform_oob_event_t event, void* data) {}
         static void callbackOnGamepadDataOld(uni_hid_device_t* device, uni_gamepad_t* gamepad) {}
 
-        static void callbackOnDeviceConnected(uni_hid_device_t* device) {
+        static void callbackOnDeviceConnected(uni_hid_device_t* device) noexcept {
             hidDevice = device;
         }
 
-        static void callbackOnDeviceDisconnected(uni_hid_device_t* device) {
+        static void callbackOnDeviceDisconnected(uni_hid_device_t* device) noexcept {
             if (hidDevice == device) {
                 hidDevice = nullptr;
             }
@@ -37,7 +37,7 @@ class Bluetooth {
             led.desligar(); // Desliga o LED da placa
         }
 
-        static void callbackOnGamepadData(uni_hid_device_t* device, uni_controller_t* controller) {
+        static void callbackOnGamepadData(uni_hid_device_t* device, uni_controller_t* controller) noexcept {
             if (device == nullptr || controller == nullptr) return;
 
             if (controller->klass == UNI_CONTROLLER_CLASS_GAMEPAD) {
@@ -45,12 +45,12 @@ class Bluetooth {
             }
         }
 
-        static void callbackOnInitComplete(void) {
+        static void callbackOnInitComplete(void) noexcept {
             uni_bt_start_scanning_and_autoconnect_unsafe();
             uni_bt_allow_incoming_connections(true);
         }
 
-        static uni_error_t callbackOnDeviceReady(uni_hid_device_t* device) {
+        static uni_error_t callbackOnDeviceReady(uni_hid_device_t* device) noexcept {
             if (device == nullptr) return UNI_ERROR_INVALID_DEVICE;
 
             uni_bt_enable_new_connections_unsafe(false); // Desabilita novas conexões
@@ -62,11 +62,11 @@ class Bluetooth {
             return UNI_ERROR_SUCCESS;
         }
 
-        static uni_error_t callbackOnDeviceDiscovered(bd_addr_t addr, const char* nome, uint16_t cod, uint8_t rssi) {
+        static uni_error_t callbackOnDeviceDiscovered(bd_addr_t addr, const char* nome, uint16_t cod, uint8_t rssi) noexcept {
             return UNI_ERROR_SUCCESS;
         }
 
-        static const uni_property_t* callbackGetProperty(uni_property_idx_t idx) {
+        static const uni_property_t* callbackGetProperty(uni_property_idx_t idx) noexcept{
             return nullptr; 
         }
 
@@ -87,7 +87,7 @@ class Bluetooth {
     public:
         Bluetooth() {}
 
-        static void taskBluetooth(void* pvParameters) {
+        static void taskBluetooth(void* pvParameters) noexcept {
             btstack_init(); // Inicia a stack do bluetooth
 
             uni_platform_set_custom(&platform); // Ativa a plataforma customizada montada
@@ -99,7 +99,7 @@ class Bluetooth {
             vTaskDelete(nullptr); // Segurança (O ideal é que isso nunca chegue a acontecer)
         }
 
-        static uni_hid_device_t* getDevice() {
+        static uni_hid_device_t* getDevice() noexcept {
             return hidDevice;
         }
 };
