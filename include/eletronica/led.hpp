@@ -2,6 +2,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 #include "driver/gpio.h"
 #include "esp_err.h"
 #include "hal/gpio_ll.h"
