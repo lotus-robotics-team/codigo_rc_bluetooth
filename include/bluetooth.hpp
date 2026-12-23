@@ -81,7 +81,9 @@ class Bluetooth {
             .on_gamepad_data = callbackOnGamepadDataOld,
             .on_controller_data = callbackOnGamepadData,
             .get_property = callbackGetProperty,
-            .on_oob_event = callbackOnOobEvent
+            .on_oob_event = callbackOnOobEvent,
+            .device_dump = nullptr,
+            .register_console_cmds = nullptr
         };
 
     public:
