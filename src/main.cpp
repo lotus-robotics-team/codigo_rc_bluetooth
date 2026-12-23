@@ -1,5 +1,6 @@
 // Arquivo principal do projeto
 
+#include "sistema/externos.hpp"
 #include "eletronica/config.hpp"
 #include "locomocao.hpp"
 #include "bluetooth.hpp"
