@@ -25,6 +25,7 @@
 #include "driver/mcpwm_cmpr.h"
 #include "driver/mcpwm_gen.h"
 #include "hal/gpio_types.h"
+#include "hal/gpio_ll.h"
 
 #include "esp_err.h"
 #include "esp_log.h"

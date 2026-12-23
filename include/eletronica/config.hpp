@@ -33,7 +33,7 @@
     );
 #endif
 
-inline LED led(Pino::LED);
+inline LED<Pino::LED> led; // LED da placa
 
 namespace Sistema {
     /// @brief Função para inicializar a memória flash não volátil
