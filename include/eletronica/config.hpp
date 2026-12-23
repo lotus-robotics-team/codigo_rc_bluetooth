@@ -13,21 +13,21 @@
 #include "nvs_flash.h"
 
 #if defined CHIHIRO
-    inline HBridgePWM motorDireito(
+    inline constinit HBridgePWM motorDireito(
         Pino::MOTOR_DIREITO_IN1, 
         Pino::MOTOR_DIREITO_IN2
     );
-    inline HBridgePWM motorEsquerdo(
+    inline constinit HBridgePWM motorEsquerdo(
         Pino::MOTOR_ESQUERDO_IN1, 
         Pino::MOTOR_ESQUERDO_IN2
     );
 
 #elif defined HOCKEY
-    inline HBridgePWM motorDireito(
+    inline constinit HBridgePWM motorDireito(
         Pino::MOTOR_DIREITO_D2, 
         Pino::MOTOR_DIREITO_D3
     );
-    inline HBridgePWM motorEsquerdo(
+    inline constinit HBridgePWM motorEsquerdo(
         Pino::MOTOR_ESQUERDO_D0,
         Pino::MOTOR_ESQUERDO_D1
     );

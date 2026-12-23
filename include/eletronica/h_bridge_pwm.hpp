@@ -110,7 +110,7 @@ class HBridgePWM {
         }
 
     public:
-        HBridgePWM(int pIN1, int pIN2) 
+        constexpr HBridgePWM(int pIN1, int pIN2) noexcept
             : pinoIN1(pIN1), pinoIN2(pIN2) {} // Construtor
 
         HBridgePWM(const HBridgePWM&) = delete; // Desabilita o construtor de cópia
