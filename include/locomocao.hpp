@@ -16,21 +16,37 @@
 #include "parametros/hockey.hpp"
 
 namespace Locomocao {
+    // itens internos da locomoção
+    namespace detail {
+        /**
+         * @brief Função para escalar um valor de acordo com um fator com conversão explícita
+         * 
+         * @param valor Valor a ser escalado (int32_t -- velocidade)
+         * @param fator Fator de escala (float -- percentual)
+         *
+         * @return Valor escalado (int32_t -- velocidade)
+         */
+        auto escalar = [](std::int32_t valor, float fator) noexcept {
+            return static_cast<std::int32_t>(static_cast<float>(valor) * fator);
+        };
+    }
+
     inline void mixagem(std::int32_t velocidadeLinear, std::int32_t velocidadeAngular, float percentualVelocidade) noexcept {
         // Marcha manual - Muda a velocidade angular de acordo com valores fixos da velocidade linear
         if (Parametros::marchaManual.load(std::memory_order_relaxed)) {
             if (velocidadeLinear > Parametros::limiteTrocaMarcha) {
-                velocidadeAngular *= Parametros::segundaMarchaAngular;
+                velocidadeAngular = detail::escalar(velocidadeAngular, Parametros::segundaMarchaAngular);
             }
 
             else {
-                velocidadeAngular *= Parametros::primeiraMarchaAngular;
+                velocidadeAngular = detail::escalar(velocidadeAngular, Parametros::primeiraMarchaAngular);
             }
         }
 
         // Marcha automática - Varia a velocidade angular de acordo com a velocidade linear usando a interpolação linear (lerp)
         else if (Parametros::marchaAutomatica.load(std::memory_order_relaxed)) {
-            velocidadeAngular *= std::lerp(1.f, 0.5f, (std::abs(velocidadeLinear) / static_cast<float>(HBridgePWM::getValorMaximoPotencia())));
+            float proporcao = static_cast<float>(std::abs(velocidadeLinear)) / static_cast<float>(HBridgePWM::getValorMaximoPotencia());
+            velocidadeAngular = detail::escalar(velocidadeAngular, std::lerp(1.f, 0.5f, proporcao));
         }
 
         // Mixagem simples - Lógica diferencial para controlar a locomação do robô
@@ -46,8 +62,8 @@ namespace Locomocao {
         }
 
         // Finalmente envia a potência aos motores
-        motorEsquerdo.setPotencia(static_cast<int32_t>(percentualVelocidade * velocidadeMotorEsquerdo));
-        motorDireito.setPotencia(static_cast<int32_t>(percentualVelocidade * velocidadeMotorDireito));
+        motorEsquerdo.setPotencia(detail::escalar(velocidadeMotorEsquerdo, percentualVelocidade));
+        motorDireito.setPotencia(detail::escalar(velocidadeMotorDireito, percentualVelocidade));
     }
 
     inline void pararRobo() noexcept {
