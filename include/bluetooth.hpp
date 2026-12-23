@@ -1,9 +1,17 @@
-/// @brief Arquivo para funções do bluetooth
+
+/**
+ * @file bluetooth.hpp
+ * @brief Conexão com o controle
+ * @attention Somente a task do bluetooth pode enviar coisas ao controle!
+ */
 
 #pragma once
 
 #include "controle.hpp"
 #include "eletronica/config.hpp"
+
+#include <atomic>
+#include <cstdint>
 
 #include <uni.h>
 #include <btstack.h>
@@ -11,6 +19,7 @@
 #include <btstack_run_loop.h>
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
+#include "esp_err.h"
 #include "esp_log.h"
 
 class Bluetooth {
@@ -86,8 +95,12 @@ class Bluetooth {
             .register_console_cmds = nullptr
         };
 
+        static constexpr std::uint32_t PEDIDO = 1U << 24;
+        inline static std::atomic<std::uint32_t> mudançaCorControle{0};
+        inline static std::atomic<std::uint32_t> vibracao{0};
+
     public:
-        Bluetooth() {}
+        Bluetooth() = delete; // sem objetos
 
         static void taskBluetooth(void* pvParameters) noexcept {
             btstack_init(); // Inicia a stack do bluetooth
@@ -99,6 +112,27 @@ class Bluetooth {
             btstack_run_loop_execute(); // Loop infinito do bluetooth
 
             vTaskDelete(nullptr); // Segurança (O ideal é que isso nunca chegue a acontecer)
+        }
+
+        /**
+         * @brief Método para mudar a cor do controle conectado
+         * @param r Valor do vermelho (0-255)
+         * @param g Valor do verde (0-255)
+         * @param b Valor do azul (0-255)
+         */
+        static void mudarCorControle(std::uint8_t r, std::uint8_t g, std::uint8_t b) noexcept {
+            const std::uint32_t cor = PEDIDO | (std::uint32_t{r} << 16) | (std::uint32_t{g} << 8) | std::uint32_t{b};
+
+            mudançaCorControle.store(cor, std::memory_order_relaxed);
+        }
+
+        /**
+         * @brief Método para vibrar o controle conectado
+         * @param duracao Duração da vibração em milissegundos
+         * @param forca Força da vibração (0-255)
+         */
+        static void vibrarControle(std::uint16_t duracao, std::uint8_t forca) noexcept {
+            vibracao.store((std::uint32_t{duracao} << 16) | std::uint32_t{forca}, std::memory_order_relaxed);
         }
 
         static uni_hid_device_t* getDevice() noexcept {

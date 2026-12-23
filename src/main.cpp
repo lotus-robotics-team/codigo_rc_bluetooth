@@ -46,12 +46,12 @@ extern "C" void app_main(void) {
 
          if (dispositivoControle != nullptr) {
             if (comando.roboArmado) {
-               Controle::mudarCorControle(dispositivoControle, 160, 32, 240);
+               Bluetooth::mudarCorControle(160, 32, 240);
             }
 
             else {
-               Controle::mudarCorControle(dispositivoControle, 0, 255, 0);
-               Controle::vibrarControle(dispositivoControle, 100, 80);
+               Bluetooth::mudarCorControle(0, 255, 0);
+               Bluetooth::vibrarControle(100, 80);
             }
          }
 
@@ -94,24 +94,24 @@ extern "C" void app_main(void) {
          if (debounceAgressivo.apertado(comando.modoAgressivo)) {
             if (Parametros::percentualVelocidade == Parametros::velocidadePadrao) {
                Parametros::percentualVelocidade = Parametros::velocidadeAgressiva;
-               Controle::vibrarControle(Bluetooth::getDevice(), 150, 200);
+               Bluetooth::vibrarControle(150, 200);
             }
 
             else {
                Parametros::percentualVelocidade = Parametros::velocidadePadrao;
-               Controle::vibrarControle(Bluetooth::getDevice(), 300, 200);
+               Bluetooth::vibrarControle(300, 200);
             }
          }
 
          if (debounceToretto.apertado(comando.modoToretto)) {
             if (Parametros::percentualVelocidade == Parametros::velocidadePadrao) {
                Parametros::percentualVelocidade = Parametros::velocidadeToretto;
-               Controle::vibrarControle(Bluetooth::getDevice(), 150, 200);
+               Bluetooth::vibrarControle(150, 200);
             }
 
             else {
                Parametros::percentualVelocidade = Parametros::velocidadePadrao;
-               Controle::vibrarControle(Bluetooth::getDevice(), 300, 200);
+               Bluetooth::vibrarControle(300, 200);
             }
          }
       }

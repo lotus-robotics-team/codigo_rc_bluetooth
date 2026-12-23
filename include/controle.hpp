@@ -145,23 +145,6 @@ class Controle {
             return estadosControle.velocidadeAngular;
         }
 
-        inline static void mudarCorControle(uni_hid_device_t* device, uint8_t r, uint8_t g, uint8_t b) noexcept {
-            if (device == nullptr) return;
-
-            // Envia o comando para mudar a cor do controle
-            if (device->report_parser.set_lightbar_color != nullptr) {
-                device->report_parser.set_lightbar_color(device, r, g, b);
-            }
-        }
-
-        inline static void vibrarControle(uni_hid_device_t* device, uint16_t duracao, uint8_t forca) noexcept {
-            if (device == nullptr) return;
-
-            if (device->report_parser.play_dual_rumble != nullptr) {
-                device->report_parser.play_dual_rumble(device, 0, duracao, 0x00, forca);
-            }
-        }
-
         /// @brief Função para forçar o desarme do robô em caso de desconexão
         static void forceDesarme() noexcept {
             if (!mutexControle) return;
