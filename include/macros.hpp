@@ -86,8 +86,8 @@ class Macros {
         static void zigZagHorario() noexcept {
             giro(false, Parametros::tempoGiro45AntiHorario);
 
-            motorEsquerdo.setPotencia(velocidadeFrenteZigZagHorario);
-            motorDireito.setPotencia(velocidadeFrenteZigZagHorario);
+            motorEsquerdo.setPotencia(Parametros::velocidadeFrenteZigZagHorario);
+            motorDireito.setPotencia(Parametros::velocidadeFrenteZigZagHorario);
 
             if (delay(Parametros::tempoFrenteZigZagHorario)) {
                 return;
@@ -97,8 +97,8 @@ class Macros {
 
             giro(true, Parametros::tempoGiro90Horario);
 
-            motorEsquerdo.setPotencia(velocidadeOrtogonalZigZagHorario);
-            motorDireito.setPotencia(velocidadeOrtogonalZigZagHorario);
+            motorEsquerdo.setPotencia(Parametros::velocidadeOrtogonalZigZagHorario);
+            motorDireito.setPotencia(Parametros::velocidadeOrtogonalZigZagHorario);
 
             if (delay(Parametros::tempoOrtogonalZigZagHorario)) {
                 return;
@@ -111,8 +111,8 @@ class Macros {
         static void zigZagAntiHorario() noexcept {
             giro(true, Parametros::tempoGiro45Horario);
 
-            motorEsquerdo.setPotencia(velocidadeFrenteZigZagAntiHorario);
-            motorDireito.setPotencia(velocidadeFrenteZigZagAntiHorario);
+            motorEsquerdo.setPotencia(Parametros::velocidadeFrenteZigZagAntiHorario);
+            motorDireito.setPotencia(Parametros::velocidadeFrenteZigZagAntiHorario);
 
             if (delay(Parametros::tempoFrenteZigZagAntiHorario)) {
                 return;
@@ -122,8 +122,8 @@ class Macros {
 
             giro(false, Parametros::tempoGiro90AntiHorario);
 
-            motorEsquerdo.setPotencia(velocidadeOrtogonalZigZagAntiHorario);
-            motorDireito.setPotencia(velocidadeOrtogonalZigZagAntiHorario);
+            motorEsquerdo.setPotencia(Parametros::velocidadeOrtogonalZigZagAntiHorario);
+            motorDireito.setPotencia(Parametros::velocidadeOrtogonalZigZagAntiHorario);
 
             if (delay(Parametros::tempoOrtogonalZigZagAntiHorario)) {
                 return;
