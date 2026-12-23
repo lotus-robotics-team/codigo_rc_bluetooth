@@ -22,16 +22,7 @@ extern "C" void app_main(void) {
    motorDireito.begin();   // Inicializa o MCPWM do motor direito
    motorEsquerdo.begin();  // Inicializa o MCPWM do motor esquerdo
 
-   // Criando tarefa do bluetooth para rodar no núcleo 0
-   xTaskCreatePinnedToCore(
-      Bluetooth::taskBluetooth,
-      "task_bluetooth",
-      8192,
-      nullptr,
-      5,
-      nullptr,
-      0 // Bluetooth rodando no núcleo 0
-   );
+   Bluetooth::init(); // Inicializa o bluetooth e cria a task do bluetooth
 
    // Variáveis para debouncings
    bool estadoArmadoAnterior = false;
@@ -42,23 +33,19 @@ extern "C" void app_main(void) {
 
       // Lógica para ocorrer quando há troca de estado do robô (armado ou desarmado) para evitar poluir o ciclo do loop
       if (comando.roboArmado != estadoArmadoAnterior) {
-         uni_hid_device_t* dispositivoControle = Bluetooth::getDevice();
+         if (comando.roboArmado) {
+            Controle::mudarCor(160, 32, 240);
+         }
 
-         if (dispositivoControle != nullptr) {
-            if (comando.roboArmado) {
-               Bluetooth::mudarCorControle(160, 32, 240);
-            }
-
-            else {
-               Bluetooth::mudarCorControle(0, 255, 0);
-               Bluetooth::vibrarControle(100, 80);
-            }
+         else {
+            Controle::mudarCor(0, 255, 0);
+            Controle::vibrar(100, 80);
          }
 
          estadoArmadoAnterior = comando.roboArmado;
       }
 
-      if (comando.roboArmado) {
+      if (comando.roboArmado && !Controle::semSinal()) {
          if (std::abs(comando.velocidadeAngular) > Controle::DEADZONE || std::abs(comando.velocidadeLinear) > Controle::DEADZONE) {
             Locomocao::mixagem(comando.velocidadeLinear, comando.velocidadeAngular, Parametros::percentualVelocidade);
          }
@@ -94,24 +81,24 @@ extern "C" void app_main(void) {
          if (debounceAgressivo.apertado(comando.modoAgressivo)) {
             if (Parametros::percentualVelocidade == Parametros::velocidadePadrao) {
                Parametros::percentualVelocidade = Parametros::velocidadeAgressiva;
-               Bluetooth::vibrarControle(150, 200);
+               Controle::vibrar(150, 200);
             }
 
             else {
                Parametros::percentualVelocidade = Parametros::velocidadePadrao;
-               Bluetooth::vibrarControle(300, 200);
+               Controle::vibrar(300, 200);
             }
          }
 
          if (debounceToretto.apertado(comando.modoToretto)) {
             if (Parametros::percentualVelocidade == Parametros::velocidadePadrao) {
                Parametros::percentualVelocidade = Parametros::velocidadeToretto;
-               Bluetooth::vibrarControle(150, 200);
+               Controle::vibrar(150, 200);
             }
 
             else {
                Parametros::percentualVelocidade = Parametros::velocidadePadrao;
-               Bluetooth::vibrarControle(300, 200);
+               Controle::vibrar(300, 200);
             }
          }
       }

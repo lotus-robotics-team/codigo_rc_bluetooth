@@ -7,6 +7,7 @@
 
 #include <cmath>
 #include <cstdint>
+#include <atomic>
 
 #include <uni.h>
 #include "freertos/FreeRTOS.h"
@@ -51,26 +52,35 @@ namespace Botao {
 }
 
 class Controle {
+    friend class Bluetooth;
+
     private:
+        /// @note Todas funções privadas desta classe devem ser chamadas apenas pela task do bluetooth, caso contrário podem ocorrer problemas de concorrência
+
         inline static Estados estadosControle;
 
         inline static SemaphoreHandle_t mutexControle = nullptr; // Mutex para proteger o acesso aos estados do controle
 
-    public:
-        static constexpr uint8_t DEADZONE = 50; // Valor da zona morta para os eixos analógicos
+        inline static uni_hid_device_t* controleAtivo = nullptr; // Ponteiro para o controle ativo, nullptr se não houver nenhum
 
-        static void init() noexcept {
-            if (mutexControle == nullptr) {
-                mutexControle = xSemaphoreCreateMutex();
-            }
-        }
+        // Variáveis atômicas para comunicação entre a task do bluetooth e o loop principal
+        inline static std::atomic<std::uint32_t> mudançaCor{0};
+        inline static std::atomic<std::uint32_t> vibracao{0};
+        inline static std::atomic<TickType_t> ultimoPacote{0};
 
+        static constexpr std::uint32_t PEDIDO = 1U << 24; // Bit 24 indica que é um pedido para mudar a cor do controle
+        static constexpr TickType_t TEMPO_SEM_SINAL = pdMS_TO_TICKS(500); // 500ms sem receber nada é considerado sem sinal
+
+        /**
+         * @brief Função para processar a entrada do controle e atualizar os estados do robô
+         * @param gamepad Ponteiro para a estrutura uni_gamepad_t que contém os dados do controle
+         */
         static void processarEntrada(uni_gamepad_t* gamepad) noexcept {
             if (!gamepad || !mutexControle) return;
 
             // Leitura dos eixos do analógico de -512 a 511
             int32_t analogicoDireitoEixoY  = -gamepad->axis_ry; // invertido para ser frente +511 e para trás -512
-            int32_t analogicoEsquerdoEixoX = gamepad->axis_x;  // direita será +511 e para esquerda -512
+            int32_t analogicoEsquerdoEixoX = gamepad->axis_x;   // direita será +511 e para esquerda -512
 
             // Aplicando a zona morta
             if (std::abs(analogicoDireitoEixoY) < DEADZONE) analogicoDireitoEixoY = 0;
@@ -126,6 +136,98 @@ class Controle {
             }
         }
 
+        /// @brief Função para atender os pedidos de mudança de cor e vibração do controle
+        static void atenderPedidos() noexcept {
+            const std::uint32_t cor = mudançaCor.exchange(0, std::memory_order_relaxed); // Lê e já limpa o pedido
+            const std::uint32_t tipoVibracao = vibracao.exchange(0, std::memory_order_relaxed);
+
+            if (cor != 0 && controleAtivo->report_parser.set_lightbar_color != nullptr) {
+                controleAtivo->report_parser.set_lightbar_color(
+                    controleAtivo,
+                    static_cast<std::uint8_t>(cor >> 16), // vermelho
+                    static_cast<std::uint8_t>(cor >> 8),  // verde
+                    static_cast<std::uint8_t>(cor)        // azul
+                );
+            }
+
+            if (tipoVibracao != 0 && controleAtivo->report_parser.play_dual_rumble != nullptr) {
+                controleAtivo->report_parser.play_dual_rumble(
+                    controleAtivo,
+                    0,                                              // sem atraso para começar
+                    static_cast<std::uint16_t>(tipoVibracao >> 16), // duração
+                    0,                                              // motor fraco desligado
+                    static_cast<std::uint8_t>(tipoVibracao)         // força do motor forte
+                );
+            }
+        }
+
+        /// @brief Função para forçar o desarme do robô em caso de desconexão
+        static void forceDesarme() noexcept {
+            if (!mutexControle) return;
+
+            if (xSemaphoreTake(mutexControle, pdMS_TO_TICKS(5)) == pdTRUE) {
+                estadosControle = Estados{};
+                xSemaphoreGive(mutexControle);
+            }
+        }
+
+        /**
+         * @brief Função para conectar um novo controle, substituindo o antigo se houver
+         * @param novo Ponteiro para o novo controle
+         * @return true se a conexão foi bem sucedida, false caso contrário
+         */
+        [[nodiscard]] static bool conectar(uni_hid_device_t* novo) noexcept {
+            if (controleAtivo != nullptr) return false;
+
+            controleAtivo = novo;
+            ultimoPacote.store(xTaskGetTickCount(), std::memory_order_relaxed);
+
+            mudarCor(0, 255, 0); // cor verde
+            vibrar(300, 128);
+
+            return true;
+        }
+
+        /**
+         * @brief Função para desconectar o controle ativo, se houver
+         * @param antigo Ponteiro para o controle a ser desconectado
+         * @return true se a desconexão foi bem sucedida, false caso contrário
+         */
+        [[nodiscard]] static bool desconectar(const uni_hid_device_t* antigo) noexcept {
+            if (antigo == nullptr || antigo != controleAtivo) return false;
+
+            controleAtivo = nullptr;
+            forceDesarme();
+
+            return true;
+        }
+
+        /**
+         * @brief Função para receber um pacote de dados do controle
+         * @param origem Ponteiro para o controle que enviou o pacote
+         * @param pacote Ponteiro para o pacote de dados recebido
+         */
+        static void receberPacote(const uni_hid_device_t* origem, uni_controller_t* pacote) noexcept {
+            if (origem == nullptr || origem != controleAtivo || pacote == nullptr) return;
+
+            if (pacote->klass != UNI_CONTROLLER_CLASS_GAMEPAD) return;
+
+            ultimoPacote.store(xTaskGetTickCount(), std::memory_order_relaxed);
+            processarEntrada(&pacote->gamepad);
+            atenderPedidos();
+        }
+
+    public:
+        Controle() = delete; // sem objetos
+
+        static constexpr uint8_t DEADZONE = 50; // Valor da zona morta para os eixos analógicos
+
+        static void init() noexcept {
+            if (mutexControle == nullptr) {
+                mutexControle = xSemaphoreCreateMutex();
+            }
+        }
+
         static Estados getEstados() noexcept {
             Estados copiaEstadosControle;
 
@@ -145,14 +247,33 @@ class Controle {
             return estadosControle.velocidadeAngular;
         }
 
-        /// @brief Função para forçar o desarme do robô em caso de desconexão
-        static void forceDesarme() noexcept {
-            if (!mutexControle) return;
+        /**
+         * @brief Método para mudar a cor do controle conectado
+         * @param r Valor do vermelho (0-255)
+         * @param g Valor do verde (0-255)
+         * @param b Valor do azul (0-255)
+         */
+        static void mudarCor(std::uint8_t r, std::uint8_t g, std::uint8_t b) noexcept {
+            mudançaCor.store(PEDIDO | (std::uint32_t{r} << 16) | (std::uint32_t{g} << 8) | std::uint32_t{b}, std::memory_order_relaxed);
+        }
 
-            if (xSemaphoreTake(mutexControle, pdMS_TO_TICKS(5)) == pdTRUE) {
-                estadosControle = Estados{};
-                xSemaphoreGive(mutexControle);
-            }
+        /**
+         * @brief Método para vibrar o controle conectado
+         * @param duracao Duração da vibração em milissegundos
+         * @param forca Força da vibração (0-255)
+         */
+        static void vibrar(std::uint16_t duracao, std::uint8_t forca) noexcept {
+            vibracao.store((std::uint32_t{duracao} << 16) | std::uint32_t{forca}, std::memory_order_relaxed);
+        }
+
+        /**
+         * @brief Método para verificar se há sinal do controle conectado
+         * @return true se não houver sinal, false caso contrário
+         */
+        [[nodiscard]] static bool semSinal() noexcept {
+            const TickType_t ultimo = ultimoPacote.load(std::memory_order_relaxed); // pega o último pacote recebido
+
+            return (xTaskGetTickCount() - ultimo) > TEMPO_SEM_SINAL;
         }
 };
 
