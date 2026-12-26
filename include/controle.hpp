@@ -222,12 +222,17 @@ class Controle {
 
         static constexpr uint8_t DEADZONE = 50; // Valor da zona morta para os eixos analógicos
 
+        /// @brief Função para inicializar o mutex do controle
         static void init() noexcept {
             if (mutexControle == nullptr) {
                 mutexControle = xSemaphoreCreateMutex();
             }
         }
 
+        /**
+         * @brief Função para obter os estados atuais do controle
+         * @return Uma cópia da estrutura Estados com os estados atuais do controle
+         */
         static Estados getEstados() noexcept {
             Estados copiaEstadosControle;
 
@@ -239,10 +244,18 @@ class Controle {
             return copiaEstadosControle;
         }
 
+        /**
+         * @brief Função para obter a velocidade linear do robô
+         * @return A velocidade linear atual do robô
+         */
         static int32_t getVelocidadeLinear() noexcept {
             return estadosControle.velocidadeLinear;
         }
 
+        /**
+         * @brief Função para obter a velocidade angular do robô
+         * @return A velocidade angular atual do robô
+         */
         static int32_t getVelocidadeAngular() noexcept {
             return estadosControle.velocidadeAngular;
         }
@@ -277,6 +290,10 @@ class Controle {
         }
 };
 
+/**
+ * @brief Classe para debouncing de botões
+ * @tparam T Tipo do estado do botão (bool, int, etc.)
+ */
 template <typename T = bool>
 class Debouncing {
     private:

@@ -31,6 +31,13 @@ namespace Locomocao {
         };
     }
 
+    /**
+     * @brief Função para realizar a mixagem dos sinais de velocidade linear e angular e enviar aos motores
+     * 
+     * @param velocidadeLinear Velocidade linear do robô (int32_t)
+     * @param velocidadeAngular Velocidade angular do robô (int32_t)
+     * @param percentualVelocidade Percentual de velocidade a ser aplicado aos motores (float)
+     */
     inline void mixagem(std::int32_t velocidadeLinear, std::int32_t velocidadeAngular, float percentualVelocidade) noexcept {
         // Marcha manual - Muda a velocidade angular de acordo com valores fixos da velocidade linear
         if (Parametros::marchaManual.load(std::memory_order_relaxed)) {
@@ -65,7 +72,8 @@ namespace Locomocao {
         motorEsquerdo.setPotencia(detail::escalar(velocidadeMotorEsquerdo, percentualVelocidade));
         motorDireito.setPotencia(detail::escalar(velocidadeMotorDireito, percentualVelocidade));
     }
-
+    
+    /// @brief Função para parar o robô imediatamente, freiando ambos os motores
     inline void pararRobo() noexcept {
         motorDireito.freiar();
         motorEsquerdo.freiar();

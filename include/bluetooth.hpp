@@ -10,17 +10,12 @@
 #include "controle.hpp"
 #include "eletronica/config.hpp"
 
-#include <atomic>
-#include <cstdint>
-
 #include <uni.h>
-#include <btstack.h>
 #include <btstack_port_esp32.h>
 #include <btstack_run_loop.h>
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "esp_err.h"
-#include "esp_log.h"
 
 class Bluetooth {
     private:
