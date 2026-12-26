@@ -20,6 +20,12 @@ class Macros {
             const std::int64_t tempoAtual = esp_timer_get_time();
 
             while (esp_timer_get_time() - tempoAtual <= tempo) {
+                if (!Controle::getEstados().roboArmado || Controle::semSinal()) {
+                    motorDireito.freiar();
+                    motorEsquerdo.freiar();
+                    return true; // Interrompe o delay se o robô estiver desarmado ou sem sinal do controle
+                }
+
                 if ((std::abs(Controle::getVelocidadeLinear()) > 0) || (std::abs(Controle::getVelocidadeAngular()) > 0)) {
                     return true; // Interrompe o delay se houver entrada do controle
                 }
