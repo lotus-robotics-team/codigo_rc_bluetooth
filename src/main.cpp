@@ -107,6 +107,6 @@ extern "C" void app_main(void) {
          Locomocao::pararRobo();
       }
 
-      vTaskDelay(pdMS_TO_TICKS(10));
+      Controle::esperarPacote(); // Espera até chegar um pacote ou até 10ms (limite para failsafe) -- Respiro da thread
    }
 }

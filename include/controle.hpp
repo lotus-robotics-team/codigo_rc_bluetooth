@@ -71,6 +71,8 @@ class Controle {
         static constexpr std::uint32_t PEDIDO = 1U << 24; // Bit 24 indica que é um pedido para mudar a cor do controle
         static constexpr TickType_t TEMPO_SEM_SINAL = pdMS_TO_TICKS(500); // 500ms sem receber nada é considerado sem sinal
 
+        inline static TaskHandle_t taskRobo = nullptr; // Handle da task que será avisada a cada pacote recebido do controle
+
         /**
          * @brief Função para processar a entrada do controle e atualizar os estados do robô
          * @param gamepad Ponteiro para a estrutura uni_gamepad_t que contém os dados do controle
@@ -214,6 +216,7 @@ class Controle {
 
             ultimoPacote.store(xTaskGetTickCount(), std::memory_order_relaxed);
             processarEntrada(&pacote->gamepad);
+            xTaskNotifyGive(taskRobo); // Notifica a task do robô que há novos dados do controle
             atenderPedidos();
         }
 
@@ -227,6 +230,8 @@ class Controle {
             if (mutexControle == nullptr) {
                 mutexControle = xSemaphoreCreateMutex();
             }
+
+            taskRobo = xTaskGetCurrentTaskHandle(); // Salva o handle da task atual para notificações dos pacotes
         }
 
         /**
@@ -287,6 +292,11 @@ class Controle {
             const TickType_t ultimo = ultimoPacote.load(std::memory_order_relaxed); // pega o último pacote recebido
 
             return (xTaskGetTickCount() - ultimo) > TEMPO_SEM_SINAL;
+        }
+
+        /// @brief Dorme até chegar um pacote ou até 10ms
+        static void esperarPacote() noexcept {
+            ulTaskNotifyTake(pdTRUE, pdMS_TO_TICKS(10));
         }
 };
 
