@@ -55,7 +55,7 @@ class Macros {
          * @param sentidoHorario Se verdadeiro, gira no sentido horário; caso contrário, gira no sentido anti-horário
          * @param tempo Tempo em milissegundos para o giro
          */
-        static void giro(bool sentidoHorario, int tempo) noexcept {
+        static void giro(bool sentidoHorario, std::int64_t tempo) noexcept {
             if (sentidoHorario) {
                 motorEsquerdo.setPotencia(motorEsquerdo.getValorMaximoPotencia());
                 motorDireito.setPotencia(motorDireito.getValorMinimoPotencia());

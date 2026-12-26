@@ -22,19 +22,19 @@ namespace Parametros {
     inline float segundaMarchaAngular = 0.8f;    // Valor que multiplica a velocidade angular quando o robô está na segunda marcha
 
     /* MACROS */
-    inline std::int32_t tempoFreioDeMao = 60;
+    inline std::int64_t tempoFreioDeMao = 60;
 
-    inline std::int32_t tempoGiro45Horario      = 40;
-    inline std::int32_t tempoGiro45AntiHorario  = 40;
-    inline std::int32_t tempoGiro90Horario      = 70;
-    inline std::int32_t tempoGiro90AntiHorario  = 70;
-    inline std::int32_t tempoGiro180Horario     = 200;
-    inline std::int32_t tempoGiro180AntiHorario = 200;
+    inline std::int64_t tempoGiro45Horario      = 40;
+    inline std::int64_t tempoGiro45AntiHorario  = 40;
+    inline std::int64_t tempoGiro90Horario      = 70;
+    inline std::int64_t tempoGiro90AntiHorario  = 70;
+    inline std::int64_t tempoGiro180Horario     = 200;
+    inline std::int64_t tempoGiro180AntiHorario = 200;
 
-    inline std::int32_t tempoFrenteZigZagHorario        = 155;
-    inline std::int32_t tempoFrenteZigZagAntiHorario    = 155;
-    inline std::int32_t tempoOrtogonalZigZagHorario     = 180;
-    inline std::int32_t tempoOrtogonalZigZagAntiHorario = 180;
+    inline std::int64_t tempoFrenteZigZagHorario        = 155;
+    inline std::int64_t tempoFrenteZigZagAntiHorario    = 155;
+    inline std::int64_t tempoOrtogonalZigZagHorario     = 180;
+    inline std::int64_t tempoOrtogonalZigZagAntiHorario = 180;
 
     inline std::int32_t velocidadeFrenteZigZagHorario        = 700;
     inline std::int32_t velocidadeFrenteZigZagAntiHorario    = 700;
