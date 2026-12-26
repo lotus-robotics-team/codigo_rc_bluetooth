@@ -21,7 +21,7 @@ struct Estados {
     std::int32_t velocidadeLinear = 0;  // Eixo Y do analógico direito
     std::int32_t velocidadeAngular = 0; // Eixo X do analógico esquerdo
 
-    std::int32_t fullFrente = 0; // L2 - Vai para frente até a velocidade máxima, no analógico só vai até a velocidade padrão ou agressiva
+    std::int32_t fullFrente = 0; // R2 - Vai para frente até a velocidade máxima, no analógico só vai até a velocidade padrão ou agressiva
 
     bool modoAgressivo = false;     // Select - Muda a porcentagem que multiplica a potencia enviada para o motor pelo analógico
     bool modoToretto = false;
@@ -31,6 +31,8 @@ struct Estados {
 
     bool inverterMotorDireito = false;
     bool inverterMotorEsquerdo = false;
+
+    bool modoConfig = false; // PS + Share
 };
 
 namespace Botao {
@@ -69,6 +71,12 @@ class Controle {
         inline static std::atomic<TickType_t> ultimoPacote{0};
 
         static constexpr std::uint32_t PEDIDO = 1U << 24; // Bit 24 indica que é um pedido para mudar a cor do controle
+        inline static std::atomic<std::uint32_t> corDesarmado{PEDIDO | (255U << 8)}; // Cor do controle com o robô desarmado (verde)
+
+        // Informações do controle para a telemetria
+        inline static std::atomic<std::uint8_t> bateria{UNI_CONTROLLER_BATTERY_NOT_AVAILABLE};
+        inline static std::atomic<TickType_t> maiorIntervalo{0}; // Maior tempo entre dois pacotes
+
         static constexpr TickType_t TEMPO_SEM_SINAL = pdMS_TO_TICKS(500); // 500ms sem receber nada é considerado sem sinal
 
         inline static TaskHandle_t taskRobo = nullptr; // Handle da task que será avisada a cada pacote recebido do controle
@@ -125,7 +133,7 @@ class Controle {
 
                 estadosControle.fullFrente = gatilhoR2;
 
-                estadosControle.modoAgressivo = selectApertado;
+                estadosControle.modoAgressivo = (selectApertado && !psApertado);
                 estadosControle.modoToretto   = (l1Apertado && !crossApertado); // !crossApertado como flag temporária por causa do zigZag (modoToretto ativava pelo zigzag)
 
                 estadosControle.zigZagAntiHorario = (crossApertado && r1Apertado);
@@ -133,6 +141,8 @@ class Controle {
 
                 estadosControle.inverterMotorDireito = (psApertado && direitaApertado);
                 estadosControle.inverterMotorEsquerdo = (psApertado && esquerdaApertado);
+
+                estadosControle.modoConfig    = (selectApertado && psApertado);
 
                 xSemaphoreGive(mutexControle); // libera o mutex
             }
@@ -184,7 +194,7 @@ class Controle {
             controleAtivo = novo;
             ultimoPacote.store(xTaskGetTickCount(), std::memory_order_relaxed);
 
-            mudarCor(0, 255, 0); // cor verde
+            mudançaCor.store(corDesarmado.load(std::memory_order_relaxed), std::memory_order_relaxed);
             vibrar(300, 128);
 
             return true;
@@ -214,7 +224,13 @@ class Controle {
 
             if (pacote->klass != UNI_CONTROLLER_CLASS_GAMEPAD) return;
 
-            ultimoPacote.store(xTaskGetTickCount(), std::memory_order_relaxed);
+            const TickType_t agora = xTaskGetTickCount();
+            const TickType_t intervalo = agora - ultimoPacote.load(std::memory_order_relaxed);
+            if (intervalo > maiorIntervalo.load(std::memory_order_relaxed)) maiorIntervalo.store(intervalo, std::memory_order_relaxed);
+
+            ultimoPacote.store(agora, std::memory_order_relaxed);
+            bateria.store(pacote->battery, std::memory_order_relaxed);
+
             processarEntrada(&pacote->gamepad);
             xTaskNotifyGive(taskRobo); // Notifica a task do robô que há novos dados do controle
             atenderPedidos();
@@ -273,6 +289,17 @@ class Controle {
          */
         static void mudarCor(std::uint8_t r, std::uint8_t g, std::uint8_t b) noexcept {
             mudançaCor.store(PEDIDO | (std::uint32_t{r} << 16) | (std::uint32_t{g} << 8) | std::uint32_t{b}, std::memory_order_relaxed);
+        }
+        /// @return Bateria do controle em %, ou -1 se ele não informou
+        [[nodiscard]] static int getBateria() noexcept {
+            const int valor = bateria.load(std::memory_order_relaxed);
+
+            return valor == UNI_CONTROLLER_BATTERY_NOT_AVAILABLE ? -1 : (valor * 100) / UNI_CONTROLLER_BATTERY_FULL;
+        }
+
+        /// @return Maior tempo entre dois pacotes do controle, em ms, desde a última chamada
+        [[nodiscard]] static std::uint32_t consumirMaiorIntervalo() noexcept {
+            return pdTICKS_TO_MS(maiorIntervalo.exchange(0, std::memory_order_relaxed));
         }
 
         /**
