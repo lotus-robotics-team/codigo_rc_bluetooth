@@ -126,7 +126,7 @@ class Controle {
                 estadosControle.fullFrente = gatilhoR2;
 
                 estadosControle.modoAgressivo = selectApertado;
-                estadosControle.modoToretto   = l1Apertado;
+                estadosControle.modoToretto   = (l1Apertado && !crossApertado); // !crossApertado como flag temporária por causa do zigZag (modoToretto ativava pelo zigzag)
 
                 estadosControle.zigZagAntiHorario = (crossApertado && r1Apertado);
                 estadosControle.zigZagHorario     = (crossApertado && l1Apertado);
