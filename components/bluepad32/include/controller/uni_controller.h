@@ -67,7 +67,7 @@ typedef struct {
         uni_balance_board_t balance_board;
         uni_keyboard_t keyboard;
     };
-    uint8_t battery;  // 0=emtpy, 254=full, 255=battery report not available
+    uint8_t battery;  // 0=battery report not available, 1=empty, 255=full
 } uni_controller_t;
 
 void uni_controller_dump(const uni_controller_t* ctl);
