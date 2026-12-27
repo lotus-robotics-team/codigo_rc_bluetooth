@@ -290,9 +290,10 @@ class Controle {
         static void mudarCor(std::uint8_t r, std::uint8_t g, std::uint8_t b) noexcept {
             mudançaCor.store(PEDIDO | (std::uint32_t{r} << 16) | (std::uint32_t{g} << 8) | std::uint32_t{b}, std::memory_order_relaxed);
         }
+        
         /// @return Bateria do controle em %, ou -1 se ele não informou
         [[nodiscard]] static int getBateria() noexcept {
-            const int valor = bateria.load(std::memory_order_relaxed);
+            const int valor = static_cast<int>(bateria.load(std::memory_order_relaxed));
 
             return valor == UNI_CONTROLLER_BATTERY_NOT_AVAILABLE ? -1 : (valor * 100) / UNI_CONTROLLER_BATTERY_FULL;
         }
