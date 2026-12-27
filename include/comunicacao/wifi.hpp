@@ -10,7 +10,7 @@
 #include <cstdio>
 #include <string_view>
 
-#include "parametros/tabela.hpp"
+#include "comunicacao/tabela_parametros.hpp"
 
 #include "esp_check.h"
 #include "esp_err.h"
