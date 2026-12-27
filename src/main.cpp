@@ -34,7 +34,7 @@ extern "C" void app_main(void) {
       // Lógica para ocorrer quando há troca de estado do robô (armado ou desarmado) para evitar poluir o ciclo do loop
       if (comando.roboArmado != estadoArmadoAnterior) {
          if (comando.roboArmado) {
-            if (ModoConfig::ativo()) Controle::mudarCor(0, 0, 255); // Laranja para armado no modo config
+            if (ModoConfig::ativo()) Controle::mudarCor(0, 0, 255); // Azul para armado no modo config
             else Controle::mudarCor(160, 32, 240);                  // Roxo para armado no modo partida
          }
 

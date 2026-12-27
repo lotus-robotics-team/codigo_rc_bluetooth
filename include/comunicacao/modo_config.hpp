@@ -259,7 +259,7 @@ class ModoConfig {
             ModoConfig::inicioCiclo = esp_timer_get_time();
 
             if (comando.roboArmado != ModoConfig::armadoAnterior) {
-                ESP_LOGI(TAG, "Robô %s", comando.roboArmado ? "roboArmado" : "desarmado");
+                ESP_LOGI(TAG, "Robô %s", comando.roboArmado ? "armado" : "desarmado");
                 ModoConfig::armadoAnterior = comando.roboArmado;
             }
 

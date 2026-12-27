@@ -71,7 +71,6 @@ class Controle {
         inline static std::atomic<TickType_t> ultimoPacote{0};
 
         static constexpr std::uint32_t PEDIDO = 1U << 24; // Bit 24 indica que é um pedido para mudar a cor do controle
-        inline static std::atomic<std::uint32_t> corDesarmado{PEDIDO | (255U << 8)}; // Cor do controle com o robô desarmado (verde)
 
         // Informações do controle para a telemetria
         inline static std::atomic<std::uint8_t> bateria{UNI_CONTROLLER_BATTERY_NOT_AVAILABLE};
@@ -194,7 +193,8 @@ class Controle {
             controleAtivo = novo;
             ultimoPacote.store(xTaskGetTickCount(), std::memory_order_relaxed);
 
-            mudançaCor.store(corDesarmado.load(std::memory_order_relaxed), std::memory_order_relaxed);
+            if (ModoConfig::ativo()) mudarCor(255, 255, 0); // Amarelo para desarmado no modo config
+            else mudarCor(0, 255, 0);                       // Verde para desarmado no modo partida
             vibrar(300, 128);
 
             return true;
@@ -295,7 +295,7 @@ class Controle {
         [[nodiscard]] static int getBateria() noexcept {
             const int valor = static_cast<int>(bateria.load(std::memory_order_relaxed));
 
-            return valor == UNI_CONTROLLER_BATTERY_NOT_AVAILABLE ? -1 : (valor * 100) / UNI_CONTROLLER_BATTERY_FULL;
+            return valor == UNI_CONTROLLER_BATTERY_NOT_AVAILABLE ? -1 : (valor  * 100) / UNI_CONTROLLER_BATTERY_FULL;
         }
 
         /// @return Maior tempo entre dois pacotes do controle, em ms, desde a última chamada

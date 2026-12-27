@@ -31,8 +31,6 @@ class Bluetooth {
         static void callbackOnDeviceDisconnected(uni_hid_device_t* device) noexcept {
             if (!Controle::desconectar(device)) return; // Se o controle desconectado não for o ativo, não faz nada
 
-            motorEsquerdo.freiar();
-            motorDireito.freiar();
             led.desligar();
         }
 
