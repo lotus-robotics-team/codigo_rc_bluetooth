@@ -14,7 +14,7 @@ namespace Parametros {
         inline float velocidadeToretto = 0.55f;
 
         /* MACROS */
-        inline std::int32_t tempoFreioDeMao = 60;
+        inline std::int64_t tempoFreioDeMao = 60;
 
         std::atomic<bool> marchaAutomatica{true}; // Variável para marcha automática -- variação linear de acordo com a velocidade
         std::atomic<bool> marchaManual{false}; // Variável para marcha manual -- variação de ajuste fixo
@@ -47,7 +47,7 @@ namespace Parametros {
         inline float velocidadeToretto = 0.55f;
 
         /* MACROS */
-        inline std::int32_t tempoFreioDeMao = 60;
+        inline std::int64_t tempoFreioDeMao = 60;
 
         std::atomic<bool> marchaAutomatica{true}; // Variável para marcha automática -- variação linear de acordo com a velocidade
         std::atomic<bool> marchaManual{false}; // Variável para marcha manual -- variação de ajuste fixo
@@ -80,7 +80,7 @@ namespace Parametros {
         inline float velocidadeToretto = 0.55f;
 
         /* MACROS */
-        inline std::int32_t tempoFreioDeMao = 60;
+        inline std::int64_t tempoFreioDeMao = 60;
 
         std::atomic<bool> marchaAutomatica{true}; // Variável para marcha automática -- variação linear de acordo com a velocidade
         std::atomic<bool> marchaManual{false}; // Variável para marcha manual -- variação de ajuste fixo
@@ -114,7 +114,7 @@ namespace Parametros {
         inline float velocidadeToretto = 0.55f;
 
         /* MACROS */
-        inline std::int32_t tempoFreioDeMao = 60;
+        inline std::int64_t tempoFreioDeMao = 60;
 
         std::atomic<bool> marchaAutomatica{true}; // Variável para marcha automática -- variação linear de acordo com a velocidade
         std::atomic<bool> marchaManual{false}; // Variável para marcha manual -- variação de ajuste fixo
