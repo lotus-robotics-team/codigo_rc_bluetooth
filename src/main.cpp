@@ -5,17 +5,15 @@
 #include "locomocao.hpp"
 #include "bluetooth.hpp"
 #include "macros.hpp"
-#include "parametros/chihiro.hpp"
-#include "parametros/hockey.hpp"
-
-#include "freertos/FreeRTOS.h"
-#include "freertos/task.h"
+#include "comunicacao/modo_config.hpp"
+#include "comunicacao/tabela_parametros.hpp"
 
 extern "C" void app_main(void) {
    Controle::init(); // Inicializa o mutex da classe estática do controle
 
    /*Hardwares/periféricos internos */
    Sistema::initFlashNVS(); // Inicializa a memória flash não volátil
+   Parametros::carregar(); // Aplica os parâmetros salvos pelo aplicativo, se houver
 
    /* Hardwares/periféricos externos */
    led.begin();            // Inicializa o LED da placa
@@ -31,14 +29,18 @@ extern "C" void app_main(void) {
    while (true) {
       Estados comando = Controle::getEstados();
 
+      ModoConfig::atualizar(comando); // PS + Share e pedidos do aplicativo
+
       // Lógica para ocorrer quando há troca de estado do robô (armado ou desarmado) para evitar poluir o ciclo do loop
       if (comando.roboArmado != estadoArmadoAnterior) {
          if (comando.roboArmado) {
-            Controle::mudarCor(160, 32, 240);
+            if (ModoConfig::ativo()) Controle::mudarCor(0, 0, 255); // Laranja para armado no modo config
+            else Controle::mudarCor(160, 32, 240);                  // Roxo para armado no modo partida
          }
 
          else {
-            Controle::mudarCor(0, 255, 0);
+            if (ModoConfig::ativo()) Controle::mudarCor(255, 255, 0); // Amarelo para desarmado no modo config
+            else Controle::mudarCor(0, 255, 0);                       // Verde para desarmado no modo partida
             Controle::vibrar(100, 80);
          }
 
@@ -106,6 +108,8 @@ extern "C" void app_main(void) {
       else {
          Locomocao::pararRobo();
       }
+
+      ModoConfig::salvarDadosTelemetria(comando); // Telemetria para o aplicativo
 
       Controle::esperarPacote(); // Espera até chegar um pacote ou até 10ms (limite para failsafe) -- Respiro da thread
    }
