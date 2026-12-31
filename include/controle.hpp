@@ -193,8 +193,8 @@ class Controle {
             controleAtivo = novo;
             ultimoPacote.store(xTaskGetTickCount(), std::memory_order_relaxed);
 
-            if (ModoConfig::ativo()) mudarCor(255, 255, 0); // Amarelo para desarmado no modo config
-            else mudarCor(0, 255, 0);                       // Verde para desarmado no modo partida
+            /// @todo se o controle se desconectar no modoconfig e eu conectar ele de novo ele fico com a cor do modo partida, não é possível usar a verificação da classe do ModoConfig aqui por causa de declaração de escopo, resolver isso dps
+            mudarCor(0, 255, 0);  // Verde para desarmado no modo partida
             vibrar(300, 128);
 
             return true;
